@@ -4,7 +4,7 @@ export function createLogin(send) {
     if (pending) return;
     pending = true;
     try {
-      await send();
+      return await send();
     } finally {
       pending = false;
     }
