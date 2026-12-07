@@ -35,3 +35,26 @@ test("登录成功后返回用户信息", async () => {
   const login = createLogin(async () => ({ id: 42, name: "小林" }));
   assert.deepEqual(await login(), { id: 42, name: "小林" });
 });
+
+test("不同登录实例可以同时发送请求", async () => {
+  let finishA;
+  const loginA = createLogin(() => new Promise((resolve) => {
+    finishA = resolve;
+  }));
+  let requestsB = 0;
+  const userB = { id: 42, name: "小林" };
+  const loginB = createLogin(async () => {
+    requestsB++;
+    return userB;
+  });
+
+  const pendingA = loginA();
+  try {
+    const resultB = await loginB();
+    assert.equal(requestsB, 1);
+    assert.deepEqual(resultB, userB);
+  } finally {
+    finishA();
+    await pendingA;
+  }
+});
