@@ -20,3 +20,13 @@ test("请求失败后可以重试", async () => {
   await login();
   assert.equal(requests, 2);
 });
+
+test("登录成功后可以再次登录", async () => {
+  let requests = 0;
+  const login = createLogin(async () => {
+    requests++;
+  });
+  await login();
+  await login();
+  assert.equal(requests, 2);
+});
