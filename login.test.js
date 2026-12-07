@@ -30,3 +30,8 @@ test("登录成功后可以再次登录", async () => {
   await login();
   assert.equal(requests, 2);
 });
+
+test("登录成功后返回用户信息", async () => {
+  const login = createLogin(async () => ({ id: 42, name: "小林" }));
+  assert.deepEqual(await login(), { id: 42, name: "小林" });
+});
